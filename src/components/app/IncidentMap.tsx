@@ -49,6 +49,7 @@ export default function IncidentMap({ incidents, selectedId, onSelect, className
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
   const pickLayer = useRef<L.LayerGroup | null>(null);
+  const userLocationLayer = useRef<L.LayerGroup | null>(null);
   const latest = useRef({ incidents, selectedId, onSelect, cluster, hotspots, pick });
   latest.current = { incidents, selectedId, onSelect, cluster, hotspots, pick };
 
@@ -104,14 +105,43 @@ export default function IncidentMap({ incidents, selectedId, onSelect, className
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(m);
     layer.current = L.layerGroup().addTo(m);
     pickLayer.current = L.layerGroup().addTo(m);
+    userLocationLayer.current = L.layerGroup().addTo(m);
     m.on("zoomend", draw);
     m.on("click", (e: L.LeafletMouseEvent) => latest.current.pick?.onPick({ lat: e.latlng.lat, lng: e.latlng.lng }));
     map.current = m;
     draw();
+
+    // Pages without an explicit map target open at the visitor's live position.
+    // An explicit `center` (for example, an incident detail map) always wins.
+    let watchId: number | undefined;
+    let hasCenteredOnUser = false;
+    if (!center && typeof navigator !== "undefined" && "geolocation" in navigator) {
+      watchId = navigator.geolocation.watchPosition(
+        ({ coords }) => {
+          const position: L.LatLngExpression = [coords.latitude, coords.longitude];
+          const userLayer = userLocationLayer.current;
+          if (!userLayer) return;
+          userLayer.clearLayers();
+          L.circle(position, { radius: coords.accuracy, stroke: false, fillColor: "#2563eb", fillOpacity: 0.1, interactive: false }).addTo(userLayer);
+          L.circleMarker(position, { radius: 8, color: "#ffffff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 })
+            .bindTooltip("Your live location", { direction: "top", offset: [0, -8] })
+            .addTo(userLayer);
+          if (!hasCenteredOnUser) {
+            hasCenteredOnUser = true;
+            m.flyTo(position, zoom ?? 15, { duration: 0.6 });
+          }
+        },
+        () => {
+          // Keep the Pune demo area as a fallback when location is unavailable or denied.
+        },
+        { enableHighAccuracy: true, maximumAge: 30_000, timeout: 10_000 },
+      );
+    }
     const ro = new ResizeObserver(() => m.invalidateSize());
     ro.observe(el.current);
     return () => {
       ro.disconnect();
+      if (watchId !== undefined) navigator.geolocation.clearWatch(watchId);
       m.remove();
       map.current = null;
     };

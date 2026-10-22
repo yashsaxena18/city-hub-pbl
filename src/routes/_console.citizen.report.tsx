@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { Check, CheckCircle2, Loader2, X } from "lucide-react";
+import { Check, CheckCircle2, Loader2, LocateFixed, MapPin, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { MapView } from "@/components/app/MapView";
 import { readImages } from "@/components/app/PhotoInput";
@@ -40,6 +40,13 @@ const schema = z.object({
   confirm: z.literal(true, { errorMap: () => ({ message: "Please confirm the information is accurate" }) }),
 });
 type F = z.infer<typeof schema>;
+type PlaceResult = {
+  place_id: number;
+  lat: string;
+  lon: string;
+  display_name: string;
+  address?: Record<string, string>;
+};
 const STEPS = ["Details", "Location", "Photos", "Review"];
 const STEP_FIELDS: (keyof F)[][] = [["title", "category", "description", "observedAt", "priority"], ["lat", "lng", "location", "ward"], [], ["confirm"]];
 
@@ -49,6 +56,11 @@ function Wizard() {
   const [step, setStep] = useState(0);
   const [photos, setPhotos] = useState<string[]>([]);
   const [done, setDone] = useState<{ id: string; ref: string } | null>(null);
+  const [placeQuery, setPlaceQuery] = useState("");
+  const [placeResults, setPlaceResults] = useState<PlaceResult[]>([]);
+  const [isSearchingPlaces, setIsSearchingPlaces] = useState(false);
+  const [currentPosition, setCurrentPosition] = useState<{ lat: number; lng: number } | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
   const form = useForm<F>({ resolver: zodResolver(schema), mode: "onTouched", defaultValues: { title: "", description: "", observedAt: "", priority: "Medium", location: "", ward: "", notes: "", confirm: false as unknown as true } });
   const { register, formState: { errors, isSubmitting }, watch, setValue, trigger } = form;
   const v = watch();
@@ -59,6 +71,69 @@ function Wizard() {
     setValue("lng", p.lng);
     const nearest = [...WARDS].sort((a, b) => distanceKm(p, a) - distanceKm(p, b))[0];
     setValue("ward", nearest.name, { shouldValidate: true });
+  };
+  const searchPlaces = async () => {
+    const query = placeQuery.trim();
+    if (query.length < 3) {
+      toast.error("Enter at least 3 characters to search for a place.");
+      return;
+    }
+    setIsSearchingPlaces(true);
+    try {
+      const params = new URLSearchParams({ q: query, format: "jsonv2", limit: "5", addressdetails: "1" });
+      if (currentPosition) {
+        const { lat, lng } = currentPosition;
+        params.set("viewbox", `${lng - 0.2},${lat + 0.2},${lng + 0.2},${lat - 0.2}`);
+      }
+      const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`);
+      if (!response.ok) throw new Error("Place search failed");
+      const results = (await response.json()) as PlaceResult[];
+      setPlaceResults(results);
+      if (!results.length) toast.info("No matching places found. Try a more detailed address.");
+    } catch {
+      toast.error("Could not search places right now. Please try again or click the map.");
+    } finally {
+      setIsSearchingPlaces(false);
+    }
+  };
+  const choosePlace = (result: PlaceResult) => {
+    const point = { lat: Number(result.lat), lng: Number(result.lon) };
+    pick(point);
+    setValue("location", result.display_name.slice(0, 160), { shouldValidate: true });
+    const address = result.address;
+    const area = address?.suburb ?? address?.neighbourhood ?? address?.city_district ?? address?.city ?? address?.town ?? address?.village ?? address?.state;
+    if (area) setValue("ward", area, { shouldValidate: true });
+    setPlaceQuery(result.display_name);
+    setPlaceResults([]);
+  };
+  const useCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error("Location services are not available in this browser.");
+      return;
+    }
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+      const point = { lat: coords.latitude, lng: coords.longitude };
+      setCurrentPosition(point);
+      pick(point);
+      try {
+        const params = new URLSearchParams({ lat: String(point.lat), lon: String(point.lng), format: "jsonv2", addressdetails: "1" });
+        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${params}`);
+        if (!response.ok) throw new Error("Address lookup failed");
+        const result = (await response.json()) as PlaceResult;
+        setValue("location", result.display_name.slice(0, 160), { shouldValidate: true });
+        const address = result.address;
+        const area = address?.suburb ?? address?.neighbourhood ?? address?.city_district ?? address?.city ?? address?.town ?? address?.village ?? address?.state;
+        if (area) setValue("ward", area, { shouldValidate: true });
+      } catch {
+        toast.info("Your coordinates were selected. Add the address manually if needed.");
+      } finally {
+        setIsLocating(false);
+      }
+    }, () => {
+      setIsLocating(false);
+      toast.error("Could not get your location. Allow location access and try again.");
+    }, { enableHighAccuracy: true, timeout: 10_000, maximumAge: 30_000 });
   };
   const onSubmit = form.handleSubmit(async (d) => {
     await new Promise((r) => setTimeout(r, 800));
@@ -119,12 +194,30 @@ function Wizard() {
           )}
           {step === 1 && (
             <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="place-search">Search for a place or address</Label>
+                <div className="flex gap-2">
+                  <Input id="place-search" value={placeQuery} onChange={(e) => setPlaceQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void searchPlaces(); } }} placeholder="e.g. MG Road, Bengaluru or a landmark" />
+                  <Button type="button" variant="outline" onClick={() => void searchPlaces()} disabled={isSearchingPlaces}>
+                    {isSearchingPlaces ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}<span className="hidden sm:inline">Search</span>
+                  </Button>
+                </div>
+                <Button type="button" variant="secondary" size="sm" onClick={useCurrentLocation} disabled={isLocating}>
+                  {isLocating ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}Use my current location
+                </Button>
+                {!!placeResults.length && <div className="max-h-48 overflow-auto rounded-md border bg-popover p-1 shadow-sm">
+                  {placeResults.map((result) => <button key={result.place_id} type="button" onClick={() => choosePlace(result)} className="flex w-full items-start gap-2 rounded-sm px-2 py-2 text-left text-sm hover:bg-muted">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{result.display_name}</span>
+                  </button>)}
+                </div>}
+                <p className="text-xs text-muted-foreground">Search results are prioritised near your current location after you use the location button. You can also place the pin manually.</p>
+              </div>
               <div><Label>Click the map to place the incident *</Label>
                 <div className="mt-2 overflow-hidden rounded-md border"><MapView incidents={[]} pick={{ point: v.lat != null ? { lat: v.lat, lng: v.lng } : null, onPick: pick }} className="h-80 w-full cursor-crosshair" /></div>
                 <div className="mt-1.5 font-mono text-xs text-muted-foreground">{v.lat != null ? `Lat ${v.lat.toFixed(5)} · Lng ${v.lng.toFixed(5)}` : "No location selected"}</div>{err("lat")}</div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5"><Label htmlFor="loc">Location description *</Label><Input id="loc" {...register("location")} placeholder="Street, landmark" />{err("location")}</div>
-                <div className="space-y-1.5"><Label>Ward *</Label><Select value={v.ward} onValueChange={(w) => setValue("ward", w, { shouldValidate: true })}><SelectTrigger><SelectValue placeholder="Auto-detected from map" /></SelectTrigger><SelectContent>{WARDS.map((w) => <SelectItem key={w.name} value={w.name}>{w.name}</SelectItem>)}</SelectContent></Select>{err("ward")}</div>
+                <div className="space-y-1.5"><Label htmlFor="ward">Area / ward *</Label><Input id="ward" {...register("ward")} placeholder="Auto-filled from map search" />{err("ward")}</div>
               </div>
             </div>
           )}
