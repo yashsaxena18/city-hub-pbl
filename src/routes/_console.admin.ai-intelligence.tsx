@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Brain, Check, Info, Pencil, RefreshCcw, Send, X } from "lucide-react";
 import { toast } from "sonner";
-import { DemoBadge, PageHeader, Panel, PriorityBadge, StatusBadge } from "@/components/app/ui-bits";
+import { PageHeader, Panel, PriorityBadge, StatusBadge } from "@/components/app/ui-bits";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLookups, useStore, isOverdue } from "@/lib/store";
@@ -48,7 +48,7 @@ function AI() {
 
   return (
     <div className="mx-auto max-w-[1500px]">
-      <PageHeader eyebrow="Intelligence" title="AI incident intelligence" actions={<DemoBadge>Rule-based simulation</DemoBadge>} />
+      <PageHeader eyebrow="Intelligence" title="AI incident intelligence" />
       <div className="mb-4 flex gap-3 rounded-lg border border-info/30 bg-info/5 p-3 text-sm"><Info className="h-4 w-4 shrink-0 text-info" /><p>AI recommendations support human decision-making. Authorized personnel remain responsible for final incident classification and prioritization. <span className="text-muted-foreground">In demo mode, results come from a transparent keyword ruleset — not a live AI model — and no confidence scores are shown.</span></p></div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -124,7 +124,7 @@ function AI() {
           ) : <p className="text-sm text-muted-foreground">No likely duplicates found.</p>}
         </Panel>
 
-        <Panel title="Analytics assistant" actions={<DemoBadge>Demo analytics</DemoBadge>}>
+        <Panel title="Analytics assistant">
           <div className="flex flex-wrap gap-1.5">{QUESTIONS.map((q) => <button key={q} onClick={() => setChat((c) => [...c, { q, a: answer(q) }])} className="rounded-md border px-2 py-1 text-left text-xs hover:border-primary/50 hover:bg-primary/5">{q}</button>)}</div>
           <div className="mt-4 max-h-80 space-y-3 overflow-y-auto">
             {chat.map((m, i) => (

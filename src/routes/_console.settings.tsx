@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { DemoBadge, PageHeader, Panel } from "@/components/app/ui-bits";
+import { PageHeader, Panel } from "@/components/app/ui-bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,7 +28,7 @@ function Settings() {
     const r = schema.safeParse({ name, phone });
     if (!r.success) return toast.error(r.error.issues[0].message);
     actions.updateProfile(r.data);
-    toast.success("Profile saved locally (demo)");
+    toast.success("Profile saved locally");
   };
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -45,19 +45,19 @@ function Settings() {
       <Panel title="Appearance">
         <div className="flex items-center justify-between"><div><div className="text-sm font-medium">Dark mode</div><div className="text-xs text-muted-foreground">Saved on this device.</div></div><Switch checked={theme === "dark"} onCheckedChange={(c) => setTheme(c ? "dark" : "light")} /></div>
       </Panel>
-      <Panel title="Notification channels" actions={<DemoBadge>Requires backend</DemoBadge>}>
+      <Panel title="Notification channels">
         {["Email alerts", "SMS alerts", "Daily digest"].map((l) => <div key={l} className="flex items-center justify-between py-1.5 text-sm opacity-60"><span>{l}</span><Switch disabled /></div>)}
         <p className="mt-2 text-xs text-muted-foreground">These channels are unavailable until a messaging backend is connected. In-app notifications work in demo mode.</p>
       </Panel>
       <Panel title="Security">
         <p className="text-sm text-muted-foreground">Password changes and two-factor authentication require a connected authentication service.</p>
       </Panel>
-      <Panel title="Demo data">
+      <Panel title="Local data">
         <AlertDialog>
-          <AlertDialogTrigger asChild><Button variant="destructive">Reset demo data</Button></AlertDialogTrigger>
+          <AlertDialogTrigger asChild><Button variant="destructive">Reset local data</Button></AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader><AlertDialogTitle>Reset all demo data?</AlertDialogTitle><AlertDialogDescription>New reports, assignments, notes and audit entries in this browser will be discarded.</AlertDialogDescription></AlertDialogHeader>
-            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => { actions.resetDemo(); toast.success("Demo data reset"); }}>Reset</AlertDialogAction></AlertDialogFooter>
+            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => { actions.resetDemo(); toast.success("Local data reset"); }}>Reset</AlertDialogAction></AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
       </Panel>

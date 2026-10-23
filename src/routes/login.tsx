@@ -53,7 +53,7 @@ function Login() {
     await new Promise((r) => setTimeout(r, 600));
     const user = state.users.find((u) => u.email.toLowerCase() === v.email.toLowerCase());
     if (!user) {
-      form.setError("email", { message: "No demo account with this email. Use a demo role below or register." });
+      form.setError("email", { message: "No account found with this email. Choose a role below or register." });
       return;
     }
     if (!user.active) {
@@ -67,13 +67,13 @@ function Login() {
 
   const demo = (role: Role) => {
     actions.loginAs(role);
-    toast.success(`Signed in as demo ${ROLE_LABEL[role]}`);
+    toast.success(`Signed in as ${ROLE_LABEL[role]}`);
     go(role);
   };
 
   const { errors, isSubmitting } = form.formState;
   return (
-    <AuthLayout title="Sign in to Nexus" subtitle="Access your operations workspace.">
+    <AuthLayout title="Sign in to CityPulse" subtitle="Access your operations workspace.">
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <div className="space-y-1.5">
           <Label htmlFor="email">Email</Label>
@@ -106,7 +106,7 @@ function Login() {
 
       <div className="mt-8 rounded-lg border border-dashed bg-muted/40 p-3">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Demo accounts</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Quick access roles</span>
           <span className="text-[10px] text-muted-foreground">Any password · 6+ chars</span>
         </div>
         <div className="grid gap-1.5">

@@ -116,20 +116,17 @@ export function EmptyState({ title, description, action, icon: Icon = Inbox }: {
   );
 }
 
-export function DemoBadge({ children = "Demo mode" }: { children?: ReactNode }) {
-  return <span className="inline-flex items-center gap-1 rounded border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-warning">{children}</span>;
-}
-
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
-      <svg viewBox="0 0 32 32" className="h-7 w-7" aria-hidden>
-        <rect width="32" height="32" rx="7" className="fill-primary" />
-        <path d="M8 22V10l8 7 8-7v12" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="stroke-primary-foreground" />
-        <circle cx="16" cy="17" r="2" className="fill-primary-foreground" />
-      </svg>
+      <img
+        src="/cropped_circle_image.png"
+        alt=""
+        aria-hidden="true"
+        className="h-7 w-7 rounded-full object-cover"
+      />
       <span className={light ? "text-sidebar-accent-foreground" : ""}>
-        SmartCity <span className="text-primary">Nexus</span>
+        City<span className="text-primary">Pulse</span>
       </span>
     </span>
   );

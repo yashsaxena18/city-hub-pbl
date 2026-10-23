@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowRight, BarChart3, Brain, Building2, CheckCircle2, ClipboardCheck, HardHat, MapPin, Radio, ShieldCheck, Timer, Users } from "lucide-react";
+import { ArrowRight, BarChart3, Brain, Building2, ClipboardCheck, HardHat, MapPin, Radio, ShieldCheck, Timer, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DemoBadge, Logo } from "@/components/app/ui-bits";
+import { Logo } from "@/components/app/ui-bits";
 import cityImg from "@/assets/city-ops.jpg";
 
 export const Route = createFileRoute("/")({
@@ -74,7 +74,6 @@ function Landing() {
               <Button size="lg" asChild><Link to="/login" search={{ redirect: "/citizen/report" }}>Report an Issue <ArrowRight className="h-4 w-4" /></Link></Button>
               <Button size="lg" variant="outline" asChild><Link to="/login">Explore Command Centre</Link></Button>
             </div>
-            <div className="mt-6 flex items-center gap-2 text-xs text-muted-foreground"><DemoBadge /> Interactive demo with four role-based experiences</div>
           </motion.div>
 
           <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, delay: 0.1 }} className="relative">
@@ -160,7 +159,7 @@ function Landing() {
       <footer className="border-t">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-8 text-xs text-muted-foreground sm:flex-row sm:px-6">
           <Logo />
-          <span className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5" /> Final-year B.Tech CSE project · Demonstration data only</span>
+          <span>Developed by Yash Saxena &amp; Yash Gupta</span>
         </div>
       </footer>
     </div>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { DemoBadge, Logo } from "./ui-bits";
+import { Logo } from "./ui-bits";
 import cityImg from "@/assets/city-ops.jpg";
 
 export function AuthLayout({ title, subtitle, children, aside }: { title: string; subtitle?: string; children: ReactNode; aside?: ReactNode }) {
@@ -9,14 +9,12 @@ export function AuthLayout({ title, subtitle, children, aside }: { title: string
       <div className="flex flex-col px-6 py-8 sm:px-12">
         <div className="flex items-center justify-between">
           <Link to="/"><Logo /></Link>
-          <DemoBadge />
         </div>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>}
           <div className="mt-8">{children}</div>
         </div>
-        <p className="text-center text-xs text-muted-foreground">Demonstration environment. No real credentials are stored.</p>
       </div>
       <div className="relative hidden overflow-hidden bg-navy lg:block">
         <img src={cityImg} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" width={1600} height={1008} />

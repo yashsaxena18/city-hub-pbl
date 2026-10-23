@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Brain, Download, FileText, Flag, MapPin, MessageSquarePlus, Pencil, Send, Upload, UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { DemoBadge, EmptyState, OverdueFlag, Panel, PriorityBadge, StatusBadge } from "@/components/app/ui-bits";
+import { EmptyState, OverdueFlag, Panel, PriorityBadge, StatusBadge } from "@/components/app/ui-bits";
 import { MapView } from "@/components/app/MapView";
 import { useIncidentDialogs } from "@/components/app/IncidentDialogs";
 import { PhotoInput } from "@/components/app/PhotoInput";
@@ -124,7 +124,7 @@ function Detail() {
             </Panel>
           )}
           {isStaff && (
-            <Panel title={<span className="flex items-center gap-2"><Brain className="h-4 w-4 text-info" />AI assessment <DemoBadge>Simulated</DemoBadge></span>}>
+            <Panel title={<span className="flex items-center gap-2"><Brain className="h-4 w-4 text-info" />AI assessment</span>}>
               {inc.ai ? (
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between"><span className="text-muted-foreground">Category</span>{inc.ai.category}</div>

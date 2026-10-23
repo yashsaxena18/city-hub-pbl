@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AlertTriangle, Gauge, Timer, Zap } from "lucide-react";
 import { toast } from "sonner";
-import { DemoBadge, KpiCard, PageHeader, Panel, PriorityBadge, StatusBadge } from "@/components/app/ui-bits";
+import { KpiCard, PageHeader, Panel, PriorityBadge, StatusBadge } from "@/components/app/ui-bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -36,7 +36,7 @@ function Sla() {
 
   return (
     <div className="mx-auto max-w-[1400px]">
-      <PageHeader title="SLA & escalations" description="Targets per priority and incidents breaching them." actions={<><DemoBadge>Simulated scheduler</DemoBadge><Button variant="destructive" disabled={!overdue.length} onClick={() => setConfirm(true)}><Zap className="h-4 w-4" />Run escalation check</Button></>} />
+      <PageHeader title="SLA & escalations" description="Targets per priority and incidents breaching them." actions={<Button variant="destructive" disabled={!overdue.length} onClick={() => setConfirm(true)}><Zap className="h-4 w-4" />Run escalation check</Button>} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <KpiCard label="SLA compliance" value={`${k.sla}%`} icon={Gauge} tone="success" />
         <KpiCard label="Breached, not escalated" value={overdue.length} icon={AlertTriangle} tone="critical" />

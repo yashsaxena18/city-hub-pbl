@@ -15,7 +15,7 @@ import { useTheme } from "@/lib/theme";
 import { relTime } from "@/lib/format";
 import type { Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { DemoBadge, Logo, StatusBadge } from "./ui-bits";
+import { Logo, StatusBadge } from "./ui-bits";
 
 export function initials(name: string) {
   return name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
@@ -186,7 +186,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const switchRole = (r: Role) => {
     actions.loginAs(r);
-    toast.success(`Switched to demo ${ROLE_LABEL[r]}`);
+    toast.success(`Switched to ${ROLE_LABEL[r]}`);
     navigate({ to: HOME_FOR[r] });
   };
 
@@ -227,7 +227,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ChevronsLeft className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")} />
           </Button>
           <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-sm md:flex">
-            <Link to={HOME_FOR[me.role]} className="text-muted-foreground hover:text-foreground">Nexus</Link>
+            <Link to={HOME_FOR[me.role]} className="text-muted-foreground hover:text-foreground">CityPulse</Link>
             {crumbs.map((c, i) => (
               <span key={c} className="flex min-w-0 items-center gap-1.5">
                 <span className="text-muted-foreground/50">/</span>
@@ -274,7 +274,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}><UserIcon className="h-4 w-4" />Profile & settings</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Switch demo role</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Switch role</DropdownMenuLabel>
               {(Object.keys(ROLE_LABEL) as Role[]).map((r) => (
                 <DropdownMenuItem key={r} onClick={() => switchRole(r)} disabled={me.role === r}>
                   <Users className="h-4 w-4" />
@@ -282,7 +282,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => { actions.resetDemo(); toast.success("Demo data reset"); }}><RefreshCcw className="h-4 w-4" />Reset demo data</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { actions.resetDemo(); toast.success("Local data reset"); }}><RefreshCcw className="h-4 w-4" />Reset local data</DropdownMenuItem>
               <DropdownMenuItem onClick={() => { actions.logout(); navigate({ to: "/login" }); toast("Signed out"); }}><LogOut className="h-4 w-4" />Log out</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

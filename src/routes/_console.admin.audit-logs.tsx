@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Download, Search } from "lucide-react";
 import { toast } from "sonner";
-import { DemoBadge, PageHeader } from "@/components/app/ui-bits";
+import { PageHeader } from "@/components/app/ui-bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,7 +24,7 @@ function Audit() {
   const list = state.audit.filter((a) => (!q || `${a.actor} ${a.target} ${a.detail}`.toLowerCase().includes(q.toLowerCase())) && (action === "all" || a.action === action));
   return (
     <div className="mx-auto max-w-[1400px]">
-      <PageHeader title="Audit logs" description={`${list.length} entries · demonstration data`} actions={<><DemoBadge /><Button variant="outline" onClick={() => { downloadFile("audit-log.csv", toCsv(list.map((a) => ({ time: a.at, actor: a.actor, role: a.role, action: a.action, target: a.target, detail: a.detail })))); toast.success("Audit log exported"); }}><Download className="h-4 w-4" />Export CSV</Button></>} />
+      <PageHeader title="Audit logs" description={`${list.length} entries`} actions={<Button variant="outline" onClick={() => { downloadFile("audit-log.csv", toCsv(list.map((a) => ({ time: a.at, actor: a.actor, role: a.role, action: a.action, target: a.target, detail: a.detail })))); toast.success("Audit log exported"); }}><Download className="h-4 w-4" />Export CSV</Button>} />
       <div className="mb-3 flex flex-wrap gap-2">
         <div className="relative w-72"><Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" /><Input className="h-8 pl-8 text-sm" placeholder="Search actor, target, detail…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
         <Select value={action} onValueChange={setAction}><SelectTrigger className="h-8 w-56 text-xs"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All actions</SelectItem>{actionsList.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent></Select>
