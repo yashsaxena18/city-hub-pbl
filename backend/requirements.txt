@@ -2,26 +2,4 @@ fastapi==0.115.0
 uvicorn==0.30.6
 motor==3.5.1
 pydantic==2.8.2
-
-
-
-🖥️ Terminal 1 — Frontend
-powershell
-# Go to the project root
-cd e:\citypulse\CityPulse---PBL-Project
-# Install Node packages (only needed once)
-npm install
-# Start the dev server
-npm run dev
-
-
-# Go to backend folder
-cd e:\citypulse\CityPulse---PBL-Project\backend
-# Create a virtual environment (only needed once)
-python -m venv venv
-# Activate it (Windows)
-venv\Scripts\activate
-# Install Python packages (only needed once)
-pip install -r requirements.txt
-# Start the API server
-uvicorn main:app --reload --port 8000
+python-dotenv==1.0.1

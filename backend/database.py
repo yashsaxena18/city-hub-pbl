@@ -1,5 +1,13 @@
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+    env_path = Path(__file__).resolve().parent / ".env"
+    load_dotenv(dotenv_path=env_path)
+except ImportError:
+    pass
 
 MONGODB_URL = os.getenv("MONGODB_URL", "mongodb://localhost:27017")
 DATABASE_NAME = os.getenv("DATABASE_NAME", "smartcity_nexus")

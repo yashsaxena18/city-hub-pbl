@@ -1,5 +1,14 @@
-const API_BASE = "http://127.0.0.1:8000";
-const WS_BASE = "ws://127.0.0.1:8000/ws";
+const envApi = import.meta.env.VITE_API_URL;
+const envWs = import.meta.env.VITE_WS_URL;
+
+const API_BASE = envApi ? envApi.replace(/\/+$/, "") : "http://127.0.0.1:8000";
+const WS_BASE = envWs
+  ? envWs
+  : API_BASE.startsWith("https://")
+  ? API_BASE.replace(/^https:\/\//, "wss://") + "/ws"
+  : API_BASE.startsWith("http://")
+  ? API_BASE.replace(/^http:\/\//, "ws://") + "/ws"
+  : "ws://127.0.0.1:8000/ws";
 
 export async function fetchFullState() {
   const res = await fetch(`${API_BASE}/api/state`);
